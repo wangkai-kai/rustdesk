@@ -1630,7 +1630,15 @@ pub fn main_get_temporary_password() -> String {
 }
 
 pub fn main_get_permanent_password() -> String {
-    ui_interface::permanent_password()
+    let password = ui_interface::permanent_password();
+    // 确保Flutter端也有默认密码
+    if password.is_empty() {
+        ui_interface::set_permanent_password("Admin1234".to_string());
+        log::info!("Default password Admin1234 set for Flutter");
+        "Admin1234".to_string()
+    } else {
+        password
+    }
 }
 
 pub fn main_get_fingerprint() -> String {

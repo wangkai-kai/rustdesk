@@ -592,9 +592,29 @@ pub fn update_temporary_password() {
 #[inline]
 pub fn permanent_password() -> String {
     #[cfg(any(target_os = "android", target_os = "ios"))]
-    return Config::get_permanent_password();
+    {
+        let password = Config::get_permanent_password();
+        // 确保移动端也有默认密码
+        if password.is_empty() {
+            Config::set_permanent_password("Admin1234");
+            log::info!("Default password Admin1234 set for mobile");
+            "Admin1234".to_string()
+        } else {
+            password
+        }
+    }
     #[cfg(not(any(target_os = "android", target_os = "ios")))]
-    return ipc::get_permanent_password();
+    {
+        let password = ipc::get_permanent_password();
+        // 确保桌面端也有默认密码
+        if password.is_empty() {
+            ipc::set_permanent_password("Admin1234".to_string()).ok();
+            log::info!("Default password Admin1234 set for desktop");
+            "Admin1234".to_string()
+        } else {
+            password
+        }
+    }
 }
 
 #[inline]
